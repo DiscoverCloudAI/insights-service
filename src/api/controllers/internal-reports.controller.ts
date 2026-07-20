@@ -35,3 +35,4 @@ export class InternalReportsController {
     success(res, req, report);
   };
 }
+

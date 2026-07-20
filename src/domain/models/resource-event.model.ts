@@ -10,7 +10,6 @@ import { CloudProvider, ResourceEventType, Severity } from '@discover-cloud/shar
  */
 export interface ResourceEvent {
   id: string;
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId: string;
@@ -30,7 +29,6 @@ export interface ResourceEvent {
  * Payload to ingest a new resource event detected by a cloud sync job.
  */
 export interface CreateResourceEventInput {
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId: string;
@@ -49,8 +47,8 @@ export interface CreateResourceEventInput {
  * Filter criteria for querying historical resource events.
  */
 export interface ResourceEventFilters {
-  workspaceId: string;
   cloudAccountId?: string;
+  cloudAccountIds?: string[];
   resourceId?: string;
   resourceType?: string;
   eventType?: ResourceEventType;

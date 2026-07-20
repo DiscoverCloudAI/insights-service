@@ -53,8 +53,9 @@ export class ReportController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<ReportsQuery>(req);
-    const result = await this.reportService.list(query);
+    const result = await this.reportService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
 }
+

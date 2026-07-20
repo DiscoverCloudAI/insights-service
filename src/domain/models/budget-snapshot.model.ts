@@ -43,8 +43,7 @@ export interface CreateBudgetSnapshotInput {
  * Filter criteria for querying historical budget snapshots.
  */
 export interface BudgetSnapshotFilters {
-  workspaceId: string;
-  cloudAccountId?: string;
+  cloudAccountIds?: string[];
   provider?: CloudProvider;
   status?: BudgetStatus;
   period?: BudgetPeriod;

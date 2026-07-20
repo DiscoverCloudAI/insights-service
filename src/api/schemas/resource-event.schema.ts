@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { CloudProvider, ResourceEventType, Severity } from '@discover-cloud/shared';
-import { PaginationQuerySchema } from './common.schema';
+import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const ResourceEventsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const ResourceEventsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   resourceId: z.string().optional(),
   resourceType: z.string().optional(),
@@ -16,7 +15,6 @@ export type ResourceEventsQuery = z.infer<typeof ResourceEventsQuerySchema>;
 
 export const PushResourceEventsBodySchema = z.object({
   cloudAccountId: z.uuid(),
-  workspaceId: z.uuid(),
   provider: z.enum(CloudProvider),
   events: z
     .array(
@@ -37,3 +35,5 @@ export const PushResourceEventsBodySchema = z.object({
     .max(1000),
 });
 export type PushResourceEventsBody = z.infer<typeof PushResourceEventsBodySchema>;
+
+

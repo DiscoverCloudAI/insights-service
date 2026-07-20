@@ -32,7 +32,7 @@ export class AlertController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<AlertsQuery>(req);
-    const result = await this.alertService.list(query);
+    const result = await this.alertService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
@@ -56,3 +56,4 @@ export class AlertController {
     success(res, req, result);
   };
 }
+

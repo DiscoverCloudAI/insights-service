@@ -21,3 +21,5 @@ export const PushExchangeRatesBodySchema = z.object({
     .max(1000),
 });
 export type PushExchangeRatesBody = z.infer<typeof PushExchangeRatesBodySchema>;
+
+

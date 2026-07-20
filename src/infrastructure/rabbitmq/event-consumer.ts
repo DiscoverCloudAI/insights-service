@@ -29,7 +29,9 @@ export interface CloudFetchCompletedPayload {
 export interface CloudAccountDeletedPayload {
   data?: {
     cloudAccountId?: string;
-    workspaceId?: string;
+    /** ownerType/ownerId replaced workspaceId — CloudAccount now belongs to an org or personal workspace, not a workspace. */
+    ownerType?: string;
+    ownerId?: string;
   };
 }
 
@@ -67,7 +69,6 @@ export class EventConsumer {
           resources?.length
             ? this.resourceRecordService.pushResources({
                 cloudAccountId,
-                workspaceId,
                 provider,
                 resources,
               })
@@ -75,15 +76,14 @@ export class EventConsumer {
           costs?.length
             ? this.costRecordService.pushCosts({
                 cloudAccountId,
-                workspaceId,
                 provider,
                 costs,
               })
             : Promise.resolve({ count: 0 }),
           budgets?.length
             ? this.budgetSnapshotService.pushBudgets({
-                cloudAccountId,
                 workspaceId,
+                cloudAccountId,
                 provider,
                 budgets,
               })
@@ -106,7 +106,6 @@ export class EventConsumer {
         }
 
         await this.ingestionSnapshotService.create({
-          workspaceId,
           cloudAccountId,
           syncJobId: payload.data?.syncJobId ?? `event:${payload.occurredAt}`,
           resourcesFound: resources?.length ?? 0,
@@ -129,11 +128,8 @@ export class EventConsumer {
         const payload = rawPayload as CloudAccountDeletedPayload;
 
         logger.info({ payload }, 'Received cloud.account.deleted event');
-        if (payload.data?.cloudAccountId && payload.data?.workspaceId) {
-          await this.purgeService.purgeByCloudAccount(
-            payload.data.cloudAccountId,
-            payload.data.workspaceId,
-          );
+        if (payload.data?.cloudAccountId) {
+          await this.purgeService.purgeByCloudAccount(payload.data.cloudAccountId);
         }
       },
     );

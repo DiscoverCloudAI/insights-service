@@ -22,7 +22,7 @@ export interface IBudgetSnapshotRepository {
   findLatest(filters: BudgetSnapshotFilters): Promise<BudgetSnapshot[]>;
 
   // Budgets currently in WARNING or EXCEEDED status
-  findBreached(workspaceId: string): Promise<BudgetSnapshot[]>;
+  findBreached(cloudAccountIds: string[]): Promise<BudgetSnapshot[]>;
 
   deleteByCloudAccount(cloudAccountId: string): Promise<number>;
 }

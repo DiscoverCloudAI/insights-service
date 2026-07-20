@@ -6,7 +6,7 @@
 import { CreateIngestionSnapshotInput } from '@domain/models/ingestion-snapshot.model';
 import { IngestionSnapshotsQuery } from '@api/schemas';
 import { IUnitOfWork } from '@domain/unit-of-work';
-import { IngestionSnapshotDto } from '@discover-cloud/shared';
+import { IngestionSnapshotDto, ResourceQueryScope } from '@discover-cloud/shared';
 import { toIngestionSnapshotDto } from '../mappers/dto.mappers';
 
 /**
@@ -14,7 +14,9 @@ import { toIngestionSnapshotDto } from '../mappers/dto.mappers';
  * generated during scheduled cloud data synchronization runs.
  */
 export class IngestionSnapshotService {
-  constructor(private readonly uow: IUnitOfWork) {}
+  constructor(
+    private readonly uow: IUnitOfWork,
+  ) {}
 
   /**
    * Persists a discrete analytical snapshot detailing the performance, duration,
@@ -37,19 +39,17 @@ export class IngestionSnapshotService {
    * @param query - The query constraints including limit, workspaceId, or cloudAccountId.
    * @returns An array of mapped ingestion snapshot data objects.
    */
-  public async list(query: IngestionSnapshotsQuery): Promise<IngestionSnapshotDto[]> {
-    const { workspaceId, cloudAccountId, limit = 20 } = query;
+  public async list(scope: ResourceQueryScope, query: IngestionSnapshotsQuery): Promise<IngestionSnapshotDto[]> {
+    const { cloudAccountId, limit = 20 } = query;
     let rows;
 
-    if (workspaceId) {
-      rows = await this.uow.repositories.ingestionSnapshots.findByWorkspace(workspaceId, limit);
-    } else if (cloudAccountId) {
+    if (cloudAccountId) {
       rows = await this.uow.repositories.ingestionSnapshots.findByCloudAccount(
         cloudAccountId,
         limit,
       );
     } else {
-      throw new Error('Either workspaceId or cloudAccountId is required.');
+      rows = await this.uow.repositories.ingestionSnapshots.findByCloudAccounts(scope.cloudAccountIds, limit);
     }
 
     return rows.map(toIngestionSnapshotDto);

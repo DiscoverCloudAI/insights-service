@@ -10,7 +10,6 @@ import { AlertStatus, CloudProvider, Severity } from '@discover-cloud/shared';
  */
 export interface Alert {
   id: string;
-  workspaceId: string;
   cloudAccountId: string | null;
   provider: CloudProvider | null;
   alertRuleId: string | null;
@@ -33,7 +32,6 @@ export interface Alert {
  * Payload to raise a new alert.
  */
 export interface CreateAlertInput {
-  workspaceId: string;
   cloudAccountId?: string;
   provider?: CloudProvider;
   alertRuleId?: string;
@@ -60,8 +58,7 @@ export interface UpdateAlertInput {
  * Filters for retrieving specific alerts.
  */
 export interface AlertFilters {
-  workspaceId: string;
-  cloudAccountId?: string;
+  cloudAccountIds?: string[];
   alertRuleId?: string;
   severity?: Severity;
   status?: AlertStatus;

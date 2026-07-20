@@ -31,7 +31,6 @@ export class AlertPrismaRepository implements IAlertRepository {
     const record = await withTranslatedPrismaError('Alert', async () => {
       return this.db.alert.create({
         data: {
-          workspaceId: input.workspaceId,
           cloudAccountId: input.cloudAccountId,
           provider: input.provider,
           alertRuleId: input.alertRuleId,
@@ -176,8 +175,9 @@ export class AlertPrismaRepository implements IAlertRepository {
    */
   private buildWhere = (filters: AlertFilters): Prisma.AlertWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
-      ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
+      ...(filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+        ? { cloudAccountId: { in: filters.cloudAccountIds } }
+        : {}),
       ...(filters.alertRuleId && { alertRuleId: filters.alertRuleId }),
       ...(filters.severity && { severity: filters.severity }),
       ...(filters.status && { status: filters.status }),

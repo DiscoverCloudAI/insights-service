@@ -26,8 +26,9 @@ export class ResourceEventController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<ResourceEventsQuery>(req);
-    const result = await this.resourceEventService.list(query);
+    const result = await this.resourceEventService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
 }
+

@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { AlertStatus, CloudProvider, Severity } from '@discover-cloud/shared';
-import { PaginationQuerySchema } from './common.schema';
+import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const AlertsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const AlertsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   alertRuleId: z.uuid().optional(),
   severity: z.enum(Severity).optional(),
@@ -23,7 +22,6 @@ export const UpdateAlertBodySchema = z
 export type UpdateAlertBody = z.infer<typeof UpdateAlertBodySchema>;
 
 export const CreateAlertBodySchema = z.object({
-  workspaceId: z.uuid(),
   cloudAccountId: z.uuid().optional(),
   provider: z.enum(CloudProvider).optional(), // Will fix nativeEnum in next step
   alertRuleId: z.uuid().optional(),
@@ -41,3 +39,5 @@ export const ResolveByAccountBodySchema = z.object({
   resolvedBy: z.string().min(1),
 });
 export type ResolveByAccountBody = z.infer<typeof ResolveByAccountBodySchema>;
+
+

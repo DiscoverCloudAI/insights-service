@@ -26,7 +26,7 @@ export class CostRecordController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<CostRecordsQuery>(req);
-    const result = await this.costRecordService.list(query);
+    const result = await this.costRecordService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
@@ -42,7 +42,7 @@ export class CostRecordController {
    */
   public getSummary = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<CostSummaryQuery>(req);
-    const result = await this.costRecordService.getSummary(query);
+    const result = await this.costRecordService.getSummary(req.visibilityScope!, query);
 
     success(res, req, result);
   };
@@ -58,8 +58,9 @@ export class CostRecordController {
    */
   public getTimeSeries = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<CostTimeSeriesQuery>(req);
-    const result = await this.costRecordService.getTimeSeries(query);
+    const result = await this.costRecordService.getTimeSeries(req.visibilityScope!, query);
 
     success(res, req, result);
   };
 }
+

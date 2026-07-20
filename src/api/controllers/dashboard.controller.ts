@@ -26,8 +26,9 @@ export class DashboardController {
    */
   public getSummary = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<DashboardSummaryQuery>(req);
-    const summary = await this.dashboardService.getSummary(query);
+    const summary = await this.dashboardService.getSummary(req.visibilityScope!, query);
 
     success(res, req, summary);
   };
 }
+

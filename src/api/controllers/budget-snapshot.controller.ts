@@ -43,8 +43,9 @@ export class BudgetSnapshotController {
    */
   public findBreached = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<BudgetBreachedQuery>(req);
-    const result = await this.budgetSnapshotService.findBreached(query);
+    const records = await this.budgetSnapshotService.findBreached(req.visibilityScope!, query);
 
-    success(res, req, result);
+    success(res, req, records);
   };
 }
+

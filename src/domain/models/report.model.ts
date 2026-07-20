@@ -10,7 +10,6 @@ import { ReportFormat, ReportStatus, ReportType } from '@discover-cloud/shared';
  */
 export interface Report {
   id: string;
-  workspaceId: string;
   cloudAccountId: string | null;
   name: string;
   type: ReportType;
@@ -33,7 +32,6 @@ export interface Report {
  * Payload to request the generation of a new report.
  */
 export interface CreateReportInput {
-  workspaceId: string;
   cloudAccountId?: string;
   name: string;
   type: ReportType;
@@ -60,8 +58,7 @@ export interface UpdateReportInput {
  * Filter criteria for querying available reports.
  */
 export interface ReportFilters {
-  workspaceId: string;
-  cloudAccountId?: string;
+  cloudAccountIds?: string[];
   type?: ReportType;
   status?: ReportStatus;
   format?: ReportFormat;

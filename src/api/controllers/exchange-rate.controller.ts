@@ -32,3 +32,4 @@ export class ExchangeRateController {
     success(res, req, rate);
   };
 }
+

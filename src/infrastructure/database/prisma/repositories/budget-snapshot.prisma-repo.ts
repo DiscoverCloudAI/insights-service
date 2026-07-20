@@ -159,8 +159,8 @@ export class BudgetSnapshotPrismaRepository implements IBudgetSnapshotRepository
         status,
         "recorded_at"      AS "recordedAt"
       FROM budget_snapshots
-      WHERE "workspace_id" = ${filters.workspaceId}
-        ${filters.cloudAccountId ? Prisma.sql`AND "cloud_account_id" = ${filters.cloudAccountId}` : Prisma.empty}
+      WHERE 1=1
+        ${filters.cloudAccountIds && filters.cloudAccountIds.length > 0 ? Prisma.sql`AND "cloud_account_id" IN (${Prisma.join(filters.cloudAccountIds)})` : Prisma.empty}
         ${filters.status ? Prisma.sql`AND status = ${filters.status}` : Prisma.empty}
         ${filters.period ? Prisma.sql`AND period = ${filters.period}` : Prisma.empty}
       ORDER BY "cloud_account_id", "name", "recorded_at" DESC
@@ -180,10 +180,10 @@ export class BudgetSnapshotPrismaRepository implements IBudgetSnapshotRepository
    * Rapidly identifies all budgets within a workspace that are currently in a
    * breached or warning state according to their most recent snapshot.
    *
-   * @param workspaceId - The foundational workspace ID.
+   * @param cloudAccountIds - The targeted cloud account IDs.
    * @returns An array of breached BudgetSnapshot entities.
    */
-  public findBreached = async (workspaceId: string): Promise<BudgetSnapshot[]> => {
+  public async findBreached(cloudAccountIds: string[]): Promise<BudgetSnapshot[]> {
     // Latest snapshot per budget, filtered to WARNING or EXCEEDED
     const rows = await prisma.$queryRaw<RawBudgetRow[]>`
       SELECT DISTINCT ON ("cloud_account_id", "name")
@@ -200,7 +200,7 @@ export class BudgetSnapshotPrismaRepository implements IBudgetSnapshotRepository
         status,
         "recorded_at"      AS "recordedAt"
       FROM budget_snapshots
-      WHERE "workspace_id" = ${workspaceId}
+      WHERE "cloud_account_id" IN (${Prisma.join(cloudAccountIds)})
         AND status IN ('WARNING', 'EXCEEDED')
       ORDER BY "cloud_account_id", "name", "recorded_at" DESC
     `;
@@ -246,8 +246,9 @@ export class BudgetSnapshotPrismaRepository implements IBudgetSnapshotRepository
    */
   private buildWhere = (filters: BudgetSnapshotFilters): Prisma.BudgetSnapshotWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
-      ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
+      ...(filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+          ? { cloudAccountId: { in: filters.cloudAccountIds } }
+          : {}),
       ...(filters.provider && { provider: filters.provider }),
       ...(filters.status && { status: filters.status }),
       ...(filters.period && { period: filters.period }),

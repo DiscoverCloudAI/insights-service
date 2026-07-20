@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { CloudProvider, TimeGrouping } from '@discover-cloud/shared';
 import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const CostRecordsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const CostRecordsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   provider: z.enum(CloudProvider).optional(),
   service: z.string().optional(),
@@ -31,7 +30,6 @@ export type CostTimeSeriesQuery = z.infer<typeof CostTimeSeriesQuerySchema>;
 
 export const PushCostBodySchema = z.object({
   cloudAccountId: z.uuid(),
-  workspaceId: z.uuid(),
   provider: z.enum(CloudProvider),
   costs: z
     .array(
@@ -51,3 +49,5 @@ export const PushCostBodySchema = z.object({
     .max(1000),
 });
 export type PushCostBody = z.infer<typeof PushCostBodySchema>;
+
+

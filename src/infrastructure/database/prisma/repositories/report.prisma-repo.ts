@@ -30,7 +30,6 @@ export class ReportPrismaRepository implements IReportRepository {
     const record = await withTranslatedPrismaError('Report', async () => {
       return this.db.report.create({
         data: {
-          workspaceId: input.workspaceId,
           cloudAccountId: input.cloudAccountId,
           name: input.name,
           type: input.type,
@@ -165,8 +164,9 @@ export class ReportPrismaRepository implements IReportRepository {
    */
   private buildWhere = (filters: ReportFilters): Prisma.ReportWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
-      ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
+      ...(filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+        ? { cloudAccountId: { in: filters.cloudAccountIds } }
+        : {}),
       ...(filters.type && { type: filters.type }),
       ...(filters.status && { status: filters.status }),
       ...(filters.format && { format: filters.format }),

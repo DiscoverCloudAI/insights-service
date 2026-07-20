@@ -33,7 +33,7 @@ export class RecommendationController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<RecommendationsQuery>(req);
-    const result = await this.recommendationService.list(query);
+    const result = await this.recommendationService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
@@ -57,3 +57,4 @@ export class RecommendationController {
     success(res, req, result);
   };
 }
+

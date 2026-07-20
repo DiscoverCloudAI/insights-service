@@ -95,9 +95,7 @@ enum ReportFormat {
 //////////////////////////////////////////////////////
 
 model CostRecord {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   provider  CloudProvider
@@ -119,7 +117,6 @@ model CostRecord {
   recordedAt DateTime @default(now())
 
   @@unique([cloudAccountId, service, region, usageType, periodStart, periodEnd])
-  @@index([workspaceId, periodStart])
   @@index([cloudAccountId, periodStart])
   @@index([resourceId, periodStart])
   @@map("cost_records")
@@ -134,9 +131,7 @@ model CostRecord {
 //////////////////////////////////////////////////////
 
 model ResourceRecord {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   provider     CloudProvider
@@ -162,7 +157,6 @@ model ResourceRecord {
   recordedAt DateTime @default(now())
 
   @@unique([cloudAccountId, resourceId, recordedAt])
-  @@index([workspaceId])
   @@index([cloudAccountId, resourceId, recordedAt])
   @@index([cloudAccountId, resourceId, isChanged])
   @@index([resourceType])
@@ -174,9 +168,7 @@ model ResourceRecord {
 //////////////////////////////////////////////////////
 
 model ResourceEvent {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   provider     CloudProvider
@@ -191,12 +183,11 @@ model ResourceEvent {
 
   before   Json?
   after    Json?
-  metadata Json @default("{}")
+  metadata Json  @default("{}")
 
   occurredAt DateTime
   detectedAt DateTime @default(now())
 
-  @@index([workspaceId, detectedAt])
   @@index([cloudAccountId, resourceId, detectedAt])
   @@index([eventType, detectedAt])
   @@index([severity, detectedAt])
@@ -209,9 +200,7 @@ model ResourceEvent {
 //////////////////////////////////////////////////////
 
 model BudgetSnapshot {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   provider CloudProvider
@@ -229,7 +218,6 @@ model BudgetSnapshot {
 
   recordedAt DateTime @default(now())
 
-  @@index([workspaceId, recordedAt])
   @@index([cloudAccountId, recordedAt])
   @@index([status])
   @@map("budget_snapshots")
@@ -241,9 +229,7 @@ model BudgetSnapshot {
 //////////////////////////////////////////////////////
 
 model Recommendation {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   provider     CloudProvider
@@ -264,9 +250,9 @@ model Recommendation {
 
   // Status transition timestamps
   appliedAt   DateTime?
-  appliedBy   String?   // userId from user-service
+  appliedBy   String? // userId from user-service
   dismissedAt DateTime?
-  dismissedBy String?   // userId from user-service
+  dismissedBy String? // userId from user-service
 
   // Staleness — recommendation expires or becomes stale over time
   expiresAt DateTime?
@@ -275,7 +261,6 @@ model Recommendation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([workspaceId, status])
   @@index([category])
   @@map("recommendations")
 }
@@ -287,9 +272,7 @@ model Recommendation {
 //////////////////////////////////////////////////////
 
 model Alert {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String  @id @default(uuid())
   cloudAccountId String?
 
   provider CloudProvider?
@@ -311,14 +294,13 @@ model Alert {
 
   // Status transition timestamps
   acknowledgedAt DateTime?
-  acknowledgedBy String?   // userId from user-service
+  acknowledgedBy String? // userId from user-service
   resolvedAt     DateTime?
-  resolvedBy     String?   // userId from user-service
+  resolvedBy     String? // userId from user-service
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([workspaceId, status])
   @@index([severity])
   @@index([alertRuleId])
   @@map("alerts")
@@ -331,9 +313,7 @@ model Alert {
 //////////////////////////////////////////////////////
 
 model IngestionSnapshot {
-  id String @id @default(uuid())
-
-  workspaceId    String
+  id             String @id @default(uuid())
   cloudAccountId String
 
   // Opaque reference to SyncJob in cloud-service
@@ -353,7 +333,6 @@ model IngestionSnapshot {
   createdAt DateTime @default(now())
 
   @@index([syncJobId])
-  @@index([workspaceId, createdAt])
   @@index([cloudAccountId, createdAt])
   @@map("ingestion_snapshots")
 }
@@ -365,8 +344,6 @@ model IngestionSnapshot {
 
 model Report {
   id String @id @default(uuid())
-
-  workspaceId String
 
   // Null = workspace-wide report
   cloudAccountId String?
@@ -400,7 +377,6 @@ model Report {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([workspaceId])
   @@index([status])
   @@index([type])
   @@index([expiresAt, cleanedAt])

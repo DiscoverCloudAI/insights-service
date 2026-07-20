@@ -8,7 +8,7 @@ import {
   BudgetLatestQuery,
   BudgetBreachedQuery,
 } from '@api/schemas';
-import { CountResponseDto, BudgetRecordDto } from '@discover-cloud/shared';
+import { CountResponseDto, BudgetRecordDto, ResourceQueryScope } from '@discover-cloud/shared';
 import {
   BudgetSnapshotFilters,
   CreateBudgetSnapshotInput,
@@ -21,7 +21,9 @@ import { toBudgetRecordDto } from '../mappers/dto.mappers';
  * of cloud budget data against actual and forecasted expenditure metrics.
  */
 export class BudgetSnapshotService {
-  constructor(private readonly uow: IUnitOfWork) {}
+  constructor(
+    private readonly uow: IUnitOfWork,
+  ) {}
 
   /**
    * Bulk persists a collection of synchronized budget metrics mapped to a specific cloud account.
@@ -70,8 +72,8 @@ export class BudgetSnapshotService {
    * @param workspaceId - The unique identifier of the target workspace.
    * @returns An array of mapped budget record objects indicating a state of breach.
    */
-  public async findBreached(query: BudgetBreachedQuery): Promise<BudgetRecordDto[]> {
-    const rows = await this.uow.repositories.budgetSnapshots.findBreached(query.workspaceId);
+  public async findBreached(scope: ResourceQueryScope, query: BudgetBreachedQuery): Promise<BudgetRecordDto[]> {
+    const rows = await this.uow.repositories.budgetSnapshots.findBreached(scope.cloudAccountIds);
 
     return rows.map(toBudgetRecordDto);
   }

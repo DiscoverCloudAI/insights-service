@@ -31,7 +31,6 @@ export class CostRecordPrismaRepository implements ICostRecordRepository {
     const record = await withTranslatedPrismaError('CostRecord', async () => {
       return this.db.costRecord.create({
         data: {
-          workspaceId: input.workspaceId,
           cloudAccountId: input.cloudAccountId,
           provider: input.provider,
           service: input.service,
@@ -66,7 +65,6 @@ export class CostRecordPrismaRepository implements ICostRecordRepository {
       return this.db.costRecord.createMany({
         data: inputs.map((input) => {
           return {
-            workspaceId: input.workspaceId,
             cloudAccountId: input.cloudAccountId,
             provider: input.provider,
             service: input.service,
@@ -192,7 +190,7 @@ export class CostRecordPrismaRepository implements ICostRecordRepository {
 
     return {
       totalAmount,
-      currency: filters.cloudAccountId ? (records[0]?.currency ?? 'USD') : 'USD',
+      currency: filters.cloudAccountIds?.length ? (records[0]?.currency ?? 'USD') : 'USD',
       byService,
       byRegion,
       byProvider: byProvider as Record<CloudProvider, number>,
@@ -215,8 +213,12 @@ export class CostRecordPrismaRepository implements ICostRecordRepository {
     const trunc = truncMap[groupBy];
 
     const whereClause = Prisma.sql`
-      "workspace_id" = ${filters.workspaceId}
-      ${filters.cloudAccountId ? Prisma.sql`AND "cloud_account_id" = ${filters.cloudAccountId}` : Prisma.empty}
+      1=1
+      ${
+        filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+          ? Prisma.sql`AND "cloud_account_id" IN (${Prisma.join(filters.cloudAccountIds)})`
+          : Prisma.empty
+      }
       ${filters.periodStart ? Prisma.sql`AND "period_start" >= ${filters.periodStart}` : Prisma.empty}
       ${filters.periodEnd ? Prisma.sql`AND "period_end" <= ${filters.periodEnd}` : Prisma.empty}
     `;
@@ -247,8 +249,9 @@ export class CostRecordPrismaRepository implements ICostRecordRepository {
    */
   private buildWhere = (filters: CostRecordFilters): Prisma.CostRecordWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
-      ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
+      ...(filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+        ? { cloudAccountId: { in: filters.cloudAccountIds } }
+        : {}),
       ...(filters.provider && { provider: filters.provider }),
       ...(filters.service && { service: filters.service }),
       ...(filters.region && { region: filters.region }),

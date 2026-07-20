@@ -138,7 +138,6 @@ export class ResourceEventPrismaRepository implements IResourceEventRepository {
    */
   private toData = (input: CreateResourceEventInput) => {
     return {
-      workspaceId: input.workspaceId,
       cloudAccountId: input.cloudAccountId,
       provider: input.provider,
       resourceId: input.resourceId,
@@ -162,7 +161,6 @@ export class ResourceEventPrismaRepository implements IResourceEventRepository {
    */
   private buildWhere = (filters: ResourceEventFilters): Prisma.ResourceEventWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
       ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
       ...(filters.resourceId && { resourceId: filters.resourceId }),
       ...(filters.resourceType && { resourceType: filters.resourceType }),

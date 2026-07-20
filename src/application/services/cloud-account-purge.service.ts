@@ -20,16 +20,15 @@ export class CloudAccountPurgeService {
 
   /**
    * Executes a synchronized, transactional purge of all analytical, operational,
-   * and financial data associated with a specific cloud account. Orphaned binary
-   * files are identified and dispatched to asynchronous storage cleanup workers.
+   * and financial data associated with a specific cloud account.
+   * CloudAccount is no longer workspace-scoped; purge is keyed on cloudAccountId only.
    *
    * @param cloudAccountId - The unique identifier of the target cloud account.
-   * @param workspaceId - The identifier of the workspace formerly containing the account.
    */
-  public async purgeByCloudAccount(cloudAccountId: string, workspaceId: string): Promise<void> {
+  public async purgeByCloudAccount(cloudAccountId: string): Promise<void> {
     const { counts, orphanedReportUrls } = await this.uow.transaction(async () => {
       const reportsToDelete = await this.uow.repositories.reports.findMany(
-        { workspaceId, cloudAccountId },
+        { cloudAccountIds: [cloudAccountId] },
         1000,
         0,
       );

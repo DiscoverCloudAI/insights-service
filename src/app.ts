@@ -25,6 +25,8 @@ import {
   RequireAuthMiddleware,
   requireMachine,
   UserJwtVerifier,
+  MachineTokenClient,
+  ServiceClient,
 } from '@discover-cloud/shared';
 
 /* ---------------------------------------------------------------------------
@@ -38,10 +40,12 @@ import { requestLoggerMiddleware } from './api/middleware/request-logger.middlew
 import prisma from './infrastructure/database/prisma/prisma-client';
 import { PrismaUnitOfWork } from './infrastructure/database/prisma/prisma-unit-of-work';
 import { mqClient } from './infrastructure/rabbitmq/rabbitmq.client';
+import { VisibilityClient } from './infrastructure/clients/visibility.client';
 
 /* ---------------------------------------------------------------------------
    Application services — business logic layer
 --------------------------------------------------------------------------- */
+import { VisibilityScopeService } from './application/services/visibility-scope.service';
 import { AlertService } from './application/services/alert.service';
 import { BudgetSnapshotService } from './application/services/budget-snapshot.service';
 import { CloudAccountPurgeService } from './application/services/cloud-account-purge.service';
@@ -68,6 +72,7 @@ import { InternalIngestionController } from './api/controllers/internal-ingestio
 import { InternalReportsController } from './api/controllers/internal-reports.controller';
 import { RecommendationController } from './api/controllers/recommendation.controller';
 import { ReportController } from './api/controllers/report.controller';
+import { createResolveVisibilityMiddleware } from './api/middleware/resolve-visibility.middleware';
 import { ResourceEventController } from './api/controllers/resource-event.controller';
 import { ResourceRecordController } from './api/controllers/resource-record.controller';
 
@@ -127,9 +132,19 @@ const { requireWorkspacePermission } = createRequireWorkspacePermission(
 --------------------------------------------------------------------------- */
 const uow = new PrismaUnitOfWork(prisma);
 
+const machineTokenClient = new MachineTokenClient(
+  getEnv('USER_SERVICE_URL') || 'http://localhost:3001',
+  'insights-service',
+  getEnv('JWT_SECRET'),
+);
+const serviceClient = new ServiceClient(getEnv('USER_SERVICE_URL') || 'http://localhost:3001');
+const visibilityClient = new VisibilityClient(serviceClient, machineTokenClient);
+
 /* ---------------------------------------------------------------------------
    4. Application services — inject repositories and infrastructure dependencies
 --------------------------------------------------------------------------- */
+const visibilityScopeService = new VisibilityScopeService(visibilityClient);
+
 const alertService = new AlertService(uow);
 const budgetSnapshotService = new BudgetSnapshotService(uow);
 
@@ -189,6 +204,8 @@ app.use(
   ),
 );
 
+const resolveVisibility = createResolveVisibilityMiddleware(visibilityScopeService);
+
 app.use(
   '/insights',
   createInsightsRouter(
@@ -204,6 +221,7 @@ app.use(
     dashboardController,
     requireAuth,
     requireWorkspacePermission,
+    resolveVisibility,
   ),
 );
 

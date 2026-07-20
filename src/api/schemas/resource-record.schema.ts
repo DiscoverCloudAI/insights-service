@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { CloudProvider } from '@discover-cloud/shared';
 import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const ResourceRecordsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const ResourceRecordsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   provider: z.enum(CloudProvider).optional(),
   resourceType: z.string().optional(),
@@ -20,7 +19,7 @@ export const ResourceLatestQuerySchema = WorkspaceScopedQuerySchema.extend({
 });
 export type ResourceLatestQuery = z.infer<typeof ResourceLatestQuerySchema>;
 
-export const ResourceHistoryQuerySchema = z.object({
+export const ResourceHistoryQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
@@ -28,7 +27,6 @@ export type ResourceHistoryQuery = z.infer<typeof ResourceHistoryQuerySchema>;
 
 export const PushResourceBodySchema = z.object({
   cloudAccountId: z.uuid(),
-  workspaceId: z.uuid(),
   provider: z.enum(CloudProvider),
   resources: z
     .array(
@@ -54,3 +52,5 @@ export const MarkDeletedBodySchema = z.object({
   resourceIds: z.array(z.string().min(1)).min(1).max(500),
 });
 export type MarkDeletedBody = z.infer<typeof MarkDeletedBodySchema>;
+
+

@@ -6,8 +6,8 @@ export const PaginationQuerySchema = z.object({
 });
 export type PaginationQuery = z.infer<typeof PaginationQuerySchema>;
 
-export const WorkspaceScopedQuerySchema = z.object({
-  workspaceId: z.uuid(),
+export const WorkspaceScopedQuerySchema = PaginationQuerySchema.extend({
+  workspaceId: z.string().uuid(),
 });
 
 export const IdParamSchema = z.object({
@@ -19,3 +19,5 @@ export const ResourceIdParamSchema = z.object({
   id: z.string().min(1),
 });
 export type ResourceIdParam = z.infer<typeof ResourceIdParamSchema>;
+
+

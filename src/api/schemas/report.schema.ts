@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { ReportFormat, ReportStatus, ReportType } from '@discover-cloud/shared';
-import { PaginationQuerySchema } from './common.schema';
+import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const ReportsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const ReportsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   type: z.enum(ReportType).optional(),
   status: z.enum(ReportStatus).optional(),
@@ -12,7 +11,6 @@ export const ReportsQuerySchema = PaginationQuerySchema.extend({
 export type ReportsQuery = z.infer<typeof ReportsQuerySchema>;
 
 export const CreateReportBodySchema = z.object({
-  workspaceId: z.uuid(),
   cloudAccountId: z.uuid().optional(),
   name: z.string().trim().min(2).max(120),
   type: z.enum(ReportType),
@@ -35,3 +33,5 @@ export const UpdateReportBodySchema = z
     message: 'At least one field is required',
   });
 export type UpdateReportBody = z.infer<typeof UpdateReportBodySchema>;
+
+

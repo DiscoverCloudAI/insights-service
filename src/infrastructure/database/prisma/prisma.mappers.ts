@@ -52,7 +52,6 @@ const toJson = (v: unknown): Record<string, unknown> => (v ?? {}) as Record<stri
 export const mapCostRecord = (r: PCostRecord): CostRecord => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId,
     provider: r.provider as CloudProvider,
     service: r.service,
@@ -76,7 +75,6 @@ export const mapCostRecord = (r: PCostRecord): CostRecord => {
 export const mapResourceRecord = (r: PResourceRecord): ResourceRecord => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId,
     provider: r.provider as CloudProvider,
     resourceId: r.resourceId,
@@ -102,7 +100,6 @@ export const mapResourceRecord = (r: PResourceRecord): ResourceRecord => {
 export const mapResourceEvent = (r: PResourceEvent): ResourceEvent => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId,
     provider: r.provider as CloudProvider,
     resourceId: r.resourceId,
@@ -127,7 +124,7 @@ export const mapResourceEvent = (r: PResourceEvent): ResourceEvent => {
 export const mapBudgetSnapshot = (r: PBudgetSnapshot): BudgetSnapshot => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
+    workspaceId: (r as any).workspaceId,
     cloudAccountId: r.cloudAccountId,
     provider: r.provider as CloudProvider,
     name: r.name,
@@ -149,7 +146,6 @@ export const mapBudgetSnapshot = (r: PBudgetSnapshot): BudgetSnapshot => {
 export const mapRecommendation = (r: PRecommendation): Recommendation => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId,
     provider: r.provider as CloudProvider,
     resourceId: r.resourceId ?? null,
@@ -181,7 +177,6 @@ export const mapRecommendation = (r: PRecommendation): Recommendation => {
 export const mapAlert = (r: PAlert): Alert => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId ?? null,
     provider: (r.provider as CloudProvider) ?? null,
     alertRuleId: r.alertRuleId ?? null,
@@ -209,7 +204,6 @@ export const mapAlert = (r: PAlert): Alert => {
 export const mapIngestionSnapshot = (r: PIngestionSnapshot): IngestionSnapshot => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId,
     syncJobId: r.syncJobId,
     resourcesFound: r.resourcesFound,
@@ -231,7 +225,6 @@ export const mapIngestionSnapshot = (r: PIngestionSnapshot): IngestionSnapshot =
 export const mapReport = (r: PReport): Report => {
   return {
     id: r.id,
-    workspaceId: r.workspaceId,
     cloudAccountId: r.cloudAccountId ?? null,
     name: r.name,
     type: r.type as ReportType,

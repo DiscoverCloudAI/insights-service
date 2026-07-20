@@ -9,6 +9,7 @@ import {
   CountResponseDto,
   LatestResourceSnapshotDto,
   ResourceRecordDto,
+  ResourceQueryScope,
 } from '@discover-cloud/shared';
 import {
   CreateResourceRecordInput,
@@ -22,7 +23,9 @@ import { toLatestResourceSnapshotDto, toResourceRecordDto } from '../mappers/dto
  * cloud resource configurations and status indicators (inventory).
  */
 export class ResourceRecordService {
-  constructor(private readonly uow: IUnitOfWork) {}
+  constructor(
+    private readonly uow: IUnitOfWork,
+  ) {}
 
   /**
    * Bulk ingests a collection of cloud resource snapshots retrieved during a synchronization pass.
@@ -34,7 +37,6 @@ export class ResourceRecordService {
     const now = new Date();
 
     const inputs: CreateResourceRecordInput[] = payload.resources.map((r) => ({
-      workspaceId: payload.workspaceId,
       cloudAccountId: payload.cloudAccountId,
       provider: payload.provider,
       resourceType: r.resourceType,
@@ -81,7 +83,13 @@ export class ResourceRecordService {
    * @param filters - The criteria isolating the specific active resources.
    * @returns An array mapping the raw current resource models to data transfer objects.
    */
-  public async findLatest(filters: ResourceRecordFilters): Promise<LatestResourceSnapshotDto[]> {
+  public async findLatest(scope: ResourceQueryScope, query: ResourceRecordFilters): Promise<LatestResourceSnapshotDto[]> {
+    const { cloudAccountIds } = query;
+    const filters: ResourceRecordFilters = {
+      ...query,
+      cloudAccountIds: cloudAccountIds?.length ? cloudAccountIds : scope.cloudAccountIds,
+    };
+    
     const rows = await this.uow.repositories.resourceRecords.findLatest(filters);
 
     return rows.map(toLatestResourceSnapshotDto);
@@ -98,11 +106,17 @@ export class ResourceRecordService {
    * @throws {NotFoundError} Thrown if the resource has no recorded history.
    */
   public async getHistory(
+    scope: ResourceQueryScope,
     resourceId: string,
     query: ResourceHistoryQuery,
   ): Promise<ResourceRecordDto[]> {
+    const cloudAccountId = query.cloudAccountId;
+    if (cloudAccountId && !scope.cloudAccountIds.includes(cloudAccountId)) {
+      throw new NotFoundError('No history found for this resource');
+    }
+
     const rows = await this.uow.repositories.resourceRecords.findHistory(
-      query.cloudAccountId,
+      cloudAccountId,
       resourceId,
       query.limit,
     );

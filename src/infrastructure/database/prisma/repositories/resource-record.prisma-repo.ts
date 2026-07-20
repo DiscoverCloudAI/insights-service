@@ -211,8 +211,12 @@ export class ResourceRecordPrismaRepository implements IResourceRecordRepository
         "last_seen_at"     AS "lastSeenAt",
         "deleted_at"       AS "deletedAt"
       FROM resource_records
-      WHERE "workspace_id" = ${filters.workspaceId}
-        ${filters.cloudAccountId ? Prisma.sql`AND "cloud_account_id" = ${filters.cloudAccountId}` : Prisma.empty}
+      WHERE 1=1
+        ${
+          filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+            ? Prisma.sql`AND "cloud_account_id" IN (${Prisma.join(filters.cloudAccountIds)})`
+            : Prisma.empty
+        }
         ${filters.resourceType ? Prisma.sql`AND "resource_type" = ${filters.resourceType}` : Prisma.empty}
         ${!filters.includeDeleted ? Prisma.sql`AND "deleted_at" IS NULL` : Prisma.empty}
       ORDER BY "cloud_account_id", "resource_id", "recorded_at" DESC
@@ -231,7 +235,6 @@ export class ResourceRecordPrismaRepository implements IResourceRecordRepository
    */
   private toData = (input: CreateResourceRecordInput) => {
     return {
-      workspaceId: input.workspaceId,
       cloudAccountId: input.cloudAccountId,
       provider: input.provider,
       resourceId: input.resourceId,
@@ -256,8 +259,9 @@ export class ResourceRecordPrismaRepository implements IResourceRecordRepository
    */
   private buildWhere = (filters: ResourceRecordFilters): Prisma.ResourceRecordWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
-      ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
+      ...(filters.cloudAccountIds && filters.cloudAccountIds.length > 0
+        ? { cloudAccountId: { in: filters.cloudAccountIds } }
+        : {}),
       ...(filters.provider && { provider: filters.provider }),
       ...(filters.resourceType && { resourceType: filters.resourceType }),
       ...(filters.resourceId && { resourceId: filters.resourceId }),

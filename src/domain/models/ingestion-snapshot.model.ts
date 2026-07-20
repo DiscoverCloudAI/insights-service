@@ -8,7 +8,6 @@
  */
 export interface IngestionSnapshot {
   id: string;
-  workspaceId: string;
   cloudAccountId: string;
   syncJobId: string;
   resourcesFound: number;
@@ -25,7 +24,6 @@ export interface IngestionSnapshot {
  * Payload to persist the metrics gathered during a sync execution.
  */
 export interface CreateIngestionSnapshotInput {
-  workspaceId: string;
   cloudAccountId: string;
   syncJobId: string;
   resourcesFound?: number;

@@ -15,7 +15,6 @@ import {
  */
 export interface Recommendation {
   id: string;
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId: string | null;
@@ -42,7 +41,6 @@ export interface Recommendation {
  * Payload to record a newly detected system recommendation.
  */
 export interface CreateRecommendationInput {
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId?: string;
@@ -74,8 +72,8 @@ export interface UpdateRecommendationInput {
  * Search filters for querying recommendations.
  */
 export interface RecommendationFilters {
-  workspaceId: string;
   cloudAccountId?: string;
+  cloudAccountIds?: string[];
   provider?: CloudProvider;
   category?: RecommendationCategory;
   severity?: Severity;

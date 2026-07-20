@@ -29,7 +29,6 @@ export class IngestionSnapshotPrismaRepository implements IIngestionSnapshotRepo
     const record = await withTranslatedPrismaError('IngestionSnapshot', async () => {
       return this.db.ingestionSnapshot.create({
         data: {
-          workspaceId: input.workspaceId,
           cloudAccountId: input.cloudAccountId,
           syncJobId: input.syncJobId,
           resourcesFound: input.resourcesFound ?? 0,
@@ -125,18 +124,18 @@ export class IngestionSnapshotPrismaRepository implements IIngestionSnapshotRepo
   };
 
   /**
-   * Retrieves a broader paginated history of ingestion snapshots across an entire workspace.
+   * Retrieves a broader paginated history of ingestion snapshots across multiple cloud accounts.
    *
-   * @param workspaceId - The foundational workspace ID.
+   * @param cloudAccountIds - The target cloud account IDs.
    * @param limit - Maximum numerical boundary for records returned.
    * @returns A mapped array of recent IngestionSnapshot entities.
    */
-  public findByWorkspace = async (
-    workspaceId: string,
+  public findByCloudAccounts = async (
+    cloudAccountIds: string[],
     limit = 20,
   ): Promise<IngestionSnapshot[]> => {
     const records = await this.db.ingestionSnapshot.findMany({
-      where: { workspaceId },
+      where: { cloudAccountId: { in: cloudAccountIds } },
       orderBy: { createdAt: 'desc' },
       take: limit,
     });

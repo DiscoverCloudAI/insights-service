@@ -26,7 +26,7 @@ export class ResourceRecordController {
    */
   public findLatest = async (req: Request, res: Response): Promise<void> => {
     const filters = getValidatedQuery<ResourceLatestQuery>(req);
-    const result = await this.resourceRecordService.findLatest(filters);
+    const result = await this.resourceRecordService.findLatest(req.visibilityScope!, filters);
 
     success(res, req, { result });
   };
@@ -44,8 +44,9 @@ export class ResourceRecordController {
     const { id } = getValidatedParams<ResourceIdParam>(req);
     const query = getValidatedQuery<ResourceHistoryQuery>(req);
 
-    const result = await this.resourceRecordService.getHistory(id, query);
+    const result = await this.resourceRecordService.getHistory(req.visibilityScope!, id, query);
 
     success(res, req, { result });
   };
 }
+

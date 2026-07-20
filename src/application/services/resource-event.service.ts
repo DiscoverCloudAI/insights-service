@@ -9,8 +9,9 @@ import {
   ResourceEventDto,
   buildPaginationMeta,
   CountResponseDto,
+  ResourceQueryScope,
 } from '@discover-cloud/shared';
-import { CreateResourceEventInput } from '@domain/models/resource-event.model';
+import { CreateResourceEventInput, ResourceEventFilters } from '@domain/models/resource-event.model';
 import { IUnitOfWork } from '@domain/unit-of-work';
 import { toResourceEventDto } from '../mappers/dto.mappers';
 
@@ -19,7 +20,9 @@ import { toResourceEventDto } from '../mappers/dto.mappers';
  * state changes, and lifecycle events associated with integrated cloud resources.
  */
 export class ResourceEventService {
-  constructor(private readonly uow: IUnitOfWork) {}
+  constructor(
+    private readonly uow: IUnitOfWork,
+  ) {}
 
   /**
    * Bulk ingests a collection of state change events captured from an external
@@ -30,7 +33,6 @@ export class ResourceEventService {
    */
   public async pushEvents(payload: ResourceEventsInput): Promise<CountResponseDto> {
     const inputs: CreateResourceEventInput[] = payload.events.map((e) => ({
-      workspaceId: payload.workspaceId,
       cloudAccountId: payload.cloudAccountId,
       provider: payload.provider,
       resourceId: e.resourceId,
@@ -61,8 +63,12 @@ export class ResourceEventService {
    * @param offset - The pagination offset.
    * @returns A paginated response mapping raw models to data transfer objects.
    */
-  public async list(query: ResourceEventsQuery): Promise<PaginatedResponseDto<ResourceEventDto>> {
-    const { limit, offset, ...filters } = query;
+  public async list(scope: ResourceQueryScope, query: ResourceEventsQuery): Promise<PaginatedResponseDto<ResourceEventDto>> {
+    const { limit, offset, cloudAccountId, ...rest } = query;
+    const filters: ResourceEventFilters = {
+      ...rest,
+      cloudAccountIds: cloudAccountId ? [cloudAccountId] : scope.cloudAccountIds,
+    };
     const [records, totalItems] = await Promise.all([
       this.uow.repositories.resourceEvents.findMany(filters, limit, offset),
       this.uow.repositories.resourceEvents.count(filters),

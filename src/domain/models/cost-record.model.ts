@@ -10,7 +10,6 @@ import { CloudProvider } from '@discover-cloud/shared';
  */
 export interface CostRecord {
   id: string;
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   service: string;
@@ -29,7 +28,6 @@ export interface CostRecord {
  * Payload to persist an ingested cost record.
  */
 export interface CreateCostRecordInput {
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   service: string;
@@ -47,8 +45,7 @@ export interface CreateCostRecordInput {
  * Query criteria for fetching filtered cost records.
  */
 export interface CostRecordFilters {
-  workspaceId: string;
-  cloudAccountId?: string;
+  cloudAccountIds?: string[];
   provider?: CloudProvider;
   service?: string;
   region?: string;

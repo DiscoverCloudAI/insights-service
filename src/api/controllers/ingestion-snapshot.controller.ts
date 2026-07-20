@@ -27,8 +27,9 @@ export class IngestionSnapshotController {
    */
   public list = async (req: Request, res: Response): Promise<void> => {
     const query = getValidatedQuery<IngestionSnapshotsQuery>(req);
-    const result = await this.ingestionSnapshotService.list(query);
+    const result = await this.ingestionSnapshotService.list(req.visibilityScope!, query);
 
     success(res, req, result);
   };
 }
+

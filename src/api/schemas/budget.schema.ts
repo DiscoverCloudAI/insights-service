@@ -14,8 +14,8 @@ export const BudgetBreachedQuerySchema = WorkspaceScopedQuerySchema;
 export type BudgetBreachedQuery = z.infer<typeof BudgetBreachedQuerySchema>;
 
 export const PushBudgetBodySchema = z.object({
-  cloudAccountId: z.uuid(),
   workspaceId: z.uuid(),
+  cloudAccountId: z.uuid(),
   provider: z.enum(CloudProvider),
   budgets: z
     .array(
@@ -33,3 +33,5 @@ export const PushBudgetBodySchema = z.object({
     .max(500),
 });
 export type PushBudgetBody = z.infer<typeof PushBudgetBodySchema>;
+
+

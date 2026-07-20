@@ -5,10 +5,9 @@ import {
   RecommendationStatus,
   Severity,
 } from '@discover-cloud/shared';
-import { PaginationQuerySchema } from './common.schema';
+import { PaginationQuerySchema, WorkspaceScopedQuerySchema } from './common.schema';
 
-export const RecommendationsQuerySchema = PaginationQuerySchema.extend({
-  workspaceId: z.uuid(),
+export const RecommendationsQuerySchema = WorkspaceScopedQuerySchema.extend({
   cloudAccountId: z.uuid().optional(),
   provider: z.enum(CloudProvider).optional(),
   category: z.enum(RecommendationCategory).optional(),
@@ -24,7 +23,6 @@ export const UpdateRecommendationBodySchema = z.object({
 export type UpdateRecommendationBody = z.infer<typeof UpdateRecommendationBodySchema>;
 
 export const PushRecommendationsBodySchema = z.object({
-  workspaceId: z.uuid(),
   cloudAccountId: z.uuid(),
   provider: z.enum(CloudProvider),
   recommendations: z
@@ -52,3 +50,5 @@ export const MarkStaleBodySchema = z.object({
   resourceId: z.string().min(1),
 });
 export type MarkStaleBody = z.infer<typeof MarkStaleBodySchema>;
+
+

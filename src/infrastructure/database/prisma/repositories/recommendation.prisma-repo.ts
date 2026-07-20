@@ -197,7 +197,6 @@ export class RecommendationPrismaRepository implements IRecommendationRepository
    */
   private toData = (input: CreateRecommendationInput) => {
     return {
-      workspaceId: input.workspaceId,
       cloudAccountId: input.cloudAccountId,
       provider: input.provider,
       resourceId: input.resourceId,
@@ -225,7 +224,6 @@ export class RecommendationPrismaRepository implements IRecommendationRepository
    */
   private buildWhere = (filters: RecommendationFilters): Prisma.RecommendationWhereInput => {
     return {
-      workspaceId: filters.workspaceId,
       ...(filters.cloudAccountId && { cloudAccountId: filters.cloudAccountId }),
       ...(filters.provider && { provider: filters.provider }),
       ...(filters.category && { category: filters.category }),

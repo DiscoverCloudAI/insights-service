@@ -6,10 +6,11 @@
 import {
   AlertDto,
   AlertStatus,
-  ForbiddenError,
-  PaginatedResponseDto,
   buildPaginationMeta,
   CountResponseDto,
+  ResourceQueryScope,
+  PaginatedResponseDto,
+  ForbiddenError,
 } from '@discover-cloud/shared';
 
 import { CreateAlertInput, AlertFilters } from '@domain/models/alert.model';
@@ -22,7 +23,9 @@ import { toAlertDto } from '../mappers/dto.mappers';
  * of operational and financial alerts.
  */
 export class AlertService {
-  constructor(private readonly uow: IUnitOfWork) {}
+  constructor(
+    private readonly uow: IUnitOfWork,
+  ) {}
 
   /**
    * Internal mechanism for the rule-engine or background processors to generate a new alert.
@@ -32,7 +35,7 @@ export class AlertService {
    */
   public async create(input: CreateAlertBody): Promise<AlertDto> {
     const domainInput: CreateAlertInput = {
-      workspaceId: input.workspaceId,
+
       cloudAccountId: input.cloudAccountId,
       provider: input.provider,
       alertRuleId: input.alertRuleId,
@@ -77,9 +80,12 @@ export class AlertService {
    * @param offset - The pagination offset.
    * @returns A paginated response wrapping the mapped alert data.
    */
-  public async list(query: AlertsQuery): Promise<PaginatedResponseDto<AlertDto>> {
-    const { limit, offset, ...rest } = query;
-    const filters: AlertFilters = rest;
+  public async list(scope: ResourceQueryScope, query: AlertsQuery): Promise<PaginatedResponseDto<AlertDto>> {
+    const { limit, offset, status, severity, cloudAccountId, ...rest } = query;
+    const filters: AlertFilters = {
+      ...rest,
+      cloudAccountIds: cloudAccountId ? [cloudAccountId] : scope.cloudAccountIds,
+    };
 
     const [records, totalItems] = await Promise.all([
       this.uow.repositories.alerts.findMany(filters, limit, offset),

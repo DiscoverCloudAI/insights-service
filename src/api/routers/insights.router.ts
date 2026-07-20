@@ -95,11 +95,13 @@ export const createInsightsRouter = (
   dashboardController: DashboardController,
   auth: RequestHandler,
   requireWorkspacePermission: (permission: Permission) => RequestHandler,
+  resolveVisibility: RequestHandler,
 ): Router => {
   const router = Router();
 
   // All public insights routes require a verified user JWT
   router.use(auth, requireUser);
+  router.use(resolveVisibility);
 
   // ─── Cost Records ────────────────────────────────────────────────────────
 

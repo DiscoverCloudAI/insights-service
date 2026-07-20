@@ -10,7 +10,6 @@ import { CloudProvider } from '@discover-cloud/shared';
  */
 export interface ResourceRecord {
   id: string;
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId: string;
@@ -31,7 +30,6 @@ export interface ResourceRecord {
  * Payload to ingest a resource snapshot during a sync execution.
  */
 export interface CreateResourceRecordInput {
-  workspaceId: string;
   cloudAccountId: string;
   provider: CloudProvider;
   resourceId: string;
@@ -51,8 +49,7 @@ export interface CreateResourceRecordInput {
  * Filter criteria for resolving resource snapshots.
  */
 export interface ResourceRecordFilters {
-  workspaceId: string;
-  cloudAccountId?: string;
+  cloudAccountIds?: string[];
   provider?: CloudProvider;
   resourceType?: string;
   resourceId?: string;

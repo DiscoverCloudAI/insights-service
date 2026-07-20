@@ -12,7 +12,7 @@ export interface IIngestionSnapshotRepository {
 
   findByCloudAccount(cloudAccountId: string, limit?: number): Promise<IngestionSnapshot[]>;
 
-  findByWorkspace(workspaceId: string, limit?: number): Promise<IngestionSnapshot[]>;
+  findByCloudAccounts(cloudAccountIds: string[], limit?: number): Promise<IngestionSnapshot[]>;
 
   deleteByCloudAccount(cloudAccountId: string): Promise<number>;
 }

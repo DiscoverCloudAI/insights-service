@@ -40,7 +40,6 @@ export const toCostRecordDto = (record: CostRecord): CostRecordDto => {
   return {
     id: record.id,
     cloudAccountId: record.cloudAccountId,
-    workspaceId: record.workspaceId,
     provider: record.provider,
     service: record.service,
     region: record.region,
@@ -62,7 +61,6 @@ export const toResourceRecordDto = (record: ResourceRecord): ResourceRecordDto =
   return {
     id: record.id,
     cloudAccountId: record.cloudAccountId,
-    workspaceId: record.workspaceId,
     provider: record.provider,
     resourceType: record.resourceType,
     resourceId: record.resourceId,
@@ -109,7 +107,6 @@ export const toLatestResourceSnapshotDto = (
 export const toResourceEventDto = (event: ResourceEvent): ResourceEventDto => {
   return {
     id: event.id,
-    workspaceId: event.workspaceId,
     cloudAccountId: event.cloudAccountId,
     provider: event.provider,
     resourceId: event.resourceId,
@@ -138,7 +135,6 @@ export const toBudgetRecordDto = (snapshot: BudgetSnapshot): BudgetRecordDto => 
   return {
     id: snapshot.id,
     cloudAccountId: snapshot.cloudAccountId,
-    workspaceId: snapshot.workspaceId,
     name: snapshot.name,
     limitAmount: snapshot.limitAmount,
     currency: snapshot.currency,
@@ -160,7 +156,6 @@ export const toBudgetRecordDto = (snapshot: BudgetSnapshot): BudgetRecordDto => 
 export const toRecommendationDto = (rec: Recommendation): RecommendationDto => {
   return {
     id: rec.id,
-    workspaceId: rec.workspaceId,
     cloudAccountId: rec.cloudAccountId,
     provider: rec.provider,
     resourceId: rec.resourceId,
@@ -192,7 +187,6 @@ export const toRecommendationDto = (rec: Recommendation): RecommendationDto => {
 export const toAlertDto = (alert: Alert): AlertDto => {
   return {
     id: alert.id,
-    workspaceId: alert.workspaceId,
     cloudAccountId: alert.cloudAccountId,
     provider: alert.provider,
     alertRuleId: alert.alertRuleId,
@@ -220,7 +214,6 @@ export const toAlertDto = (alert: Alert): AlertDto => {
 export const toReportDto = (report: Report): ReportDto => {
   return {
     id: report.id,
-    workspaceId: report.workspaceId,
     cloudAccountId: report.cloudAccountId,
     name: report.name,
     type: report.type,
@@ -265,7 +258,6 @@ export const toExchangeRateDto = (rate: ExchangeRate): ExchangeRateDto => {
 export const toIngestionSnapshotDto = (snapshot: IngestionSnapshot): IngestionSnapshotDto => {
   return {
     id: snapshot.id,
-    workspaceId: snapshot.workspaceId,
     cloudAccountId: snapshot.cloudAccountId,
     syncJobId: snapshot.syncJobId,
     resourcesFound: snapshot.resourcesFound,

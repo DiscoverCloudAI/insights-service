@@ -5,12 +5,14 @@
 
 import {
   buildPaginationMeta,
+  CountResponseDto,
   ForbiddenError,
   PaginatedResponseDto,
   RabbitMQClient,
   ReportDto,
+  ResourceQueryScope,
 } from '@discover-cloud/shared';
-import { CreateReportInput, Report, UpdateReportInput } from '@domain/models/report.model';
+import { CreateReportInput, Report, ReportFilters, UpdateReportInput } from '@domain/models/report.model';
 import { ReportsQuery } from '@api/schemas';
 import { IUnitOfWork } from '@domain/unit-of-work';
 import { toReportDto } from '../mappers/dto.mappers';
@@ -33,10 +35,10 @@ export class ReportService {
    * @returns The raw report entity if access is permitted.
    * @throws {ForbiddenError} Thrown if the report does not exist or belongs to another workspace.
    */
-  private async _requireReport(id: string, workspaceId: string): Promise<Report> {
+  private async _requireReport(id: string, scope: { cloudAccountIds: string[] }): Promise<Report> {
     const report = await this.uow.repositories.reports.findById(id);
 
-    if (!report || report.workspaceId !== workspaceId) {
+    if (!report || (report.cloudAccountId && !scope.cloudAccountIds.includes(report.cloudAccountId))) {
       throw new ForbiddenError('Report not found or not accessible');
     }
 
@@ -73,8 +75,12 @@ export class ReportService {
    * @param offset - The pagination offset.
    * @returns A paginated response mapping raw models to data transfer objects.
    */
-  public async list(query: ReportsQuery): Promise<PaginatedResponseDto<ReportDto>> {
-    const { limit, offset, ...filters } = query;
+  public async list(scope: ResourceQueryScope, query: ReportsQuery): Promise<PaginatedResponseDto<ReportDto>> {
+    const { limit, offset, cloudAccountId, ...rest } = query;
+    const filters: ReportFilters = {
+      ...rest,
+      cloudAccountIds: cloudAccountId ? [cloudAccountId] : scope.cloudAccountIds,
+    };
     const [records, totalItems] = await Promise.all([
       this.uow.repositories.reports.findMany(filters, limit, offset),
       this.uow.repositories.reports.count(filters),
@@ -93,8 +99,8 @@ export class ReportService {
    * @param workspaceId - The identifier of the requesting workspace to enforce isolation.
    * @returns The mapped report data transfer object.
    */
-  public async getById(id: string, workspaceId: string): Promise<ReportDto> {
-    const report = await this._requireReport(id, workspaceId);
+  public async getById(id: string, scope: ResourceQueryScope): Promise<ReportDto> {
+    const report = await this._requireReport(id, scope);
 
     return toReportDto(report);
   }
