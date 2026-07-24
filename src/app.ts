@@ -98,7 +98,7 @@ app.use(requestLoggerMiddleware);
 app.use(express.json({ limit: '10mb' }));
 app.use(
   cors({
-    origin: (getEnv('ALLOWED_ORIGINS') || '').split(','),
+    origin: getEnv('ALLOWED_ORIGINS').split(','),
     credentials: true,
   }),
 );
@@ -133,11 +133,11 @@ const { requireWorkspacePermission } = createRequireWorkspacePermission(
 const uow = new PrismaUnitOfWork(prisma);
 
 const machineTokenClient = new MachineTokenClient(
-  getEnv('USER_SERVICE_URL') || 'http://localhost:3001',
+  getEnv('USER_SERVICE_URL'),
   'insights-service',
   getEnv('JWT_SECRET'),
 );
-const serviceClient = new ServiceClient(getEnv('USER_SERVICE_URL') || 'http://localhost:3001');
+const serviceClient = new ServiceClient(getEnv('USER_SERVICE_URL'));
 const visibilityClient = new VisibilityClient(serviceClient, machineTokenClient);
 
 /* ---------------------------------------------------------------------------
